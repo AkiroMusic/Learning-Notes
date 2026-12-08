@@ -6,7 +6,7 @@
   * **Git**：本地版本控制软件，记录代码修改历史，支持阶段性存档与状态回滚。
   * **GitHub**：远程代码托管网站，用于云端备份代码与 Git 历史记录、多人协作开发及开源分享。
 * **安装与验证**：
-  * **安装方式**：通过 AI 编程助手（如 Codex、Claude Code）自动安装；Windows 官网下载安装包并运行 Git Bash；macOS 终端触发安装 Xcode 命令行开发者工具（Command Line Developer Tools）。
+  * **安装方式**：通过 AI 编程助手（如 Codex、Claude Code）自动安装；Windows 从 Git 官网（git-scm.com）下载安装包并运行 Git Bash；macOS 终端触发安装 Xcode 命令行开发者工具（Command Line Developer Tools）。
   * **验证命令**：`git --version`（输出版本号即安装成功）。
 * **全局身份配置**：
   * **核心逻辑**：每次提交（Commit）均需记录提交者姓名与邮箱，单机全局仅需配置一次，无账号校验机制。
@@ -30,7 +30,7 @@
   * `Untracked files`（未跟踪）：新建文件，Git 尚未纳管。
   * `Changes not staged for commit`（未暂存）：已跟踪文件在工作区发生修改，尚未执行 `git add`。
   * `Changes to be committed`（已暂存）：修改已进入暂存区，等待打包为 Commit。
-  * `Nothing to commit, working tree clean`：工作区、暂存区与最新 Commit 完全一致，无待处理改动。
+  * `nothing to commit, working tree clean`：工作区、暂存区与最新 Commit 完全一致，无待处理改动。
 
 #### **3. 存档与查看命令**
 * `git status`：查看工作区与暂存区状态。
@@ -47,17 +47,17 @@
 
 | 改动所处阶段                           | 推导逻辑                                                     | 执行命令                                                  |
 | :------------------------------------- | :----------------------------------------------------------- | :-------------------------------------------------------- |
-| **仅在工作区**（未 `add`）             | 直接丢弃工作区改动，恢复至上次提交状态                       | `git restore <文件名>` 或 `git restore .`（当前目录全部） |
-| **已进暂存区**（已 `add` 未 `commit`） | 先撤出暂存区（Unstage）退回工作区 $\rightarrow$ 再丢弃工作区改动 | 1. `git restore --staged .`<br>2. `git restore .`         |
+| **仅在工作区**（未 `add`）             | 直接丢弃工作区改动，恢复至上次提交状态（**仅对已跟踪文件生效**） | `git restore <文件名>` 或 `git restore .`（当前目录全部） |
+| **已进暂存区**（已 `add` 未 `commit`） | 先撤出暂存区（Unstage）退回工作区 $\rightarrow$ 再丢弃工作区改动 | 1. `git restore --staged .`<br>2. `git restore .`<br>（若 add 的是**新文件**，第 2 步无效——它已变为未跟踪文件，需 `git restore --staged --worktree .` 或 `git clean -fd`） |
 | **已进提交历史**（已 `commit`）        | **方案 A（删除式）**：移动 `HEAD` 指针丢弃历史提交<br>**方案 B（抵消式）**：新增反向 Commit 抵消旧改动，保留完整历史 | 方案 A：`git reset` 系列<br>方案 B：`git revert HEAD`     |
 
 #### **2. HEAD 指针与 Reset / Revert 深度对比**
-* **指针定义**：`HEAD` 指向当前分支最新 Commit；`HEAD\~1` 指向倒数第二个 Commit；`HEAD\~n` 指向往前第 $n$ 个 Commit。
-* **`git reset <模式> HEAD\~1` 三种模式**：
-  * `--hard`：**工作区 + 暂存区 + 提交历史** 三者全部回滚，改动彻底清零（高危操作，执行前需确认 `git status` 无未保存的重要修改）。
+* **指针定义**：`HEAD` 指向当前分支最新 Commit；`HEAD~1` 指向倒数第二个 Commit；`HEAD~n` 指向往前第 $n$ 个 Commit。
+* **`git reset <模式> HEAD~1` 三种模式**：
+  * `--hard`：**工作区 + 暂存区 + 提交历史** 三者全部回滚，已跟踪文件的改动彻底清零（高危操作，执行前需确认 `git status` 无未保存的重要修改）。**注意**：未跟踪文件不受影响，需 `git clean -fd` 清理。
   * `--mixed`（默认模式）：回滚 **暂存区 + 提交历史**，改动保留在 **工作区**（适用于撤回重改）。
   * `--soft`：仅回滚 **提交历史**，改动保留在 **工作区 + 暂存区**（适用于直接重新提交）。
-* **`git revert HEAD`**：生成与目标 Commit 增删操作完全相反的新 Commit，自動进入 Vim 编辑器确认提交信息（输入 `:wq` 保存退出），不破坏历史记录。
+* **`git revert HEAD`**：生成与目标 Commit 增删操作完全相反的新 Commit，自动进入 Vim 编辑器确认提交信息（输入 `:wq` 保存退出），不破坏历史记录。
 
 #### **3. 忽略文件（`.gitignore`）**
 * **核心定义**：在项目根目录创建 `.gitignore` 隐藏文件，写入无需纳入版本控制的文件名或目录（如个人笔记、系统生成的 `.DS_Store`）。
@@ -84,7 +84,7 @@
   * **三方合并（Merge Commit）**：`master` 与目标分支各自有新提交，历史出现分叉 $\rightarrow$ Git 自动创建一个同时连接双方最新节点的“合并 Commit”，并将 `master` 移至该新节点。
 
 #### **3. 合并冲突（Conflict）处理**
-* **触发原因**：两条分叉分支修改了同一文件的同一位置，Git 无法自动裁决保留内容，中断自动合并并标记 `Unmerged paths (both modified)`。
+* **触发原因**：两条分叉分支修改了同一文件的同一位置，Git 无法自动裁决保留内容，中断自动合并，并在 `git status` 的 `Unmerged paths` 区段下把该文件标记为 `both modified:`。
 * **冲突标记结构**：
   * `<<<<<<< HEAD` 至 `=======`：当前所在分支（如 `master`）的修改内容。
   * `=======` 至 `>>>>>>> <分支名>`：待合并分支的修改内容。
@@ -97,21 +97,21 @@
 #### **1. 变基（Rebase）**
 * **核心定义**：`git rebase <目标基底分支名>`（如在功能分支执行 `git rebase master`），重新设置当前分支的“地基”（分叉起点）。
 * **推导原理**：将当前分支的每个 Commit 依次复制到目标分支最新节点之后逐个重放（Replay），使分叉历史变为线性历史。
-* **核心价值**：在长期开发过程中定期同步主分支最新代码，将合并冲突提前分散解决，确保最终合入主分支时直接触发 `Fast-forward` 快进合并。
+* **核心价值**：在长期开发过程中定期同步主分支最新代码，将合并冲突提前分散解决；若合并前主分支未再前进，合入时可 `Fast-forward` 快进合并（若期间主分支又有新提交，则需再次 rebase 或产生合并 Commit）。
 * **冲突处理差异**：手动改完冲突文件并执行 `git add` 后，**不执行** `git commit`，而是执行 `git rebase --continue` 继续重放后续 Commit。
 
 #### **2. 临时储藏（Stash）**
-* **问题推导**：当前分支有未写完的半成品代码（处于工作区或暂存区），直接切换分支会导致改动被覆盖，Git 拒绝切换；同时半成品不宜直接 Commit。
+* **问题推导**：当前分支有未写完的半成品代码（处于工作区或暂存区），直接切换分支**在改动与目标分支冲突时会**被 Git 拒绝；同时半成品不宜直接 Commit。
 * **解决机制**：`.git` 内置 `stash` 临时储藏区，可将未提交改动（WIP, Work In Progress）抽离保存，使工作区与暂存区恢复干净以自由切分支。
 * **核心命令**：
-  * `git stash`：将当前工作区和暂存区所有未提交改动存入 Stash。
+  * `git stash`：将**已跟踪文件**的工作区与暂存区未提交改动存入 Stash（未跟踪文件默认不进 Stash，需 `git stash -u`）。
   * `git stash pop`：将 Stash 中的改动弹出并恢复至当前工作区。
 * **适用场景**：单目录开发下临时打断（如紧急切分支修 Bug），处理完立即切回恢复。
 
 #### **3. 多工作树（Worktree）**
 * **问题推导**：需要长期并行开发多个分支时，频繁执行 `stash` 和 `stash pop` 效率低下；而直接复制项目文件夹会导致两个 `.git` 仓库完全独立、历史割裂。
 * **核心定义**：一个 **Worktree** = **独立的工作区 + 独立的暂存区**。通过 Git Worktree 可在本地开启多个项目目录，各目录拥有各自独立的工作区与暂存区，但**共享同一份提交历史（同一个底层 Git 仓库）**。
-* **核心结论**：任一目录提交的 Commit，其他目录实时可见；删除子 Worktree 目录不会丢失已提交的代码历史。
+* **核心结论**：任一目录提交的 Commit 会立即写入共享仓库；另一 Worktree 通常检出不同分支，默认 `git log` 只显示当前分支，可用 `git log --all`、`git branch -v` 或切到对应分支查看。删除子 Worktree 目录不会丢失已提交的代码历史。
 * **操作命令**：
   * `git worktree add -b <新分支名> <新目录路径> <基底分支名>`：基于基底分支创建新分支，并挂载到指定的新目录中。
   * `git worktree list`：查看所有 Worktree 目录及其绑定的分支（若中文路径显示为八进制转义码，可执行 `git config --global core.quotepath false` 关闭转义）。
