@@ -6,7 +6,7 @@
   * **Git**: Local version control software that records the history of code changes and supports staged snapshots and state rollback.
   * **GitHub**: A remote code hosting website used for cloud backup of code and Git history, collaborative development, and open-source sharing.
 * **Installation and verification**:
-  * **Installation methods**: Install automatically through an AI coding assistant (e.g. Codex, Claude Code); on Windows, download the installer from the official website and run Git Bash; on macOS, trigger the installation of the Xcode Command Line Developer Tools from Terminal.
+  * **Installation methods**: Install automatically through an AI coding assistant (e.g. Codex, Claude Code); on Windows, download the installer from the Git website (git-scm.com) and run Git Bash; on macOS, trigger the installation of the Xcode Command Line Developer Tools from Terminal.
   * **Verification command**: `git --version` (if the version number is printed, the installation succeeded).
 * **Global identity configuration**:
   * **Core logic**: Every commit must record the committer's name and email; this only needs to be configured once globally per machine, and there is no account verification mechanism.
@@ -30,7 +30,7 @@
   * `Untracked files` (untracked): Newly created files that Git is not yet tracking.
   * `Changes not staged for commit` (not staged): A tracked file has been modified in the working tree, and `git add` has not been run yet.
   * `Changes to be committed` (staged): The changes are in the staging area, waiting to be packaged into a commit.
-  * `Nothing to commit, working tree clean`: The working tree, staging area, and latest commit are completely identical, with no pending changes.
+  * `nothing to commit, working tree clean`: The working tree, staging area, and latest commit are completely identical, with no pending changes.
 
 #### **3. Snapshot and Inspection Commands**
 * `git status`: View the state of the working tree and staging area.
@@ -47,14 +47,14 @@
 
 | Stage of the change                    | Reasoning                                                    | Command                                                   |
 | :------------------------------------- | :----------------------------------------------------------- | :-------------------------------------------------------- |
-| **Working tree only** (not `add`ed)    | Discard the working tree changes directly and restore to the last commit state | `git restore <filename>` or `git restore .` (all in the current directory) |
-| **Already in the staging area** (`add`ed but not `commit`ted) | First unstage back to the working tree (Unstage) $\rightarrow$ then discard the working tree changes | 1. `git restore --staged .`<br>2. `git restore .`         |
+| **Working tree only** (not `add`ed)    | Discard the working tree changes directly and restore to the last commit state (**tracked files only**) | `git restore <filename>` or `git restore .` (all in the current directory) |
+| **Already in the staging area** (`add`ed but not `commit`ted) | First unstage back to the working tree (Unstage) $\rightarrow$ then discard the working tree changes | 1. `git restore --staged .`<br>2. `git restore .`<br>(if the `add`ed file was **new**, step 2 does nothing — it is now untracked; use `git restore --staged --worktree .` or `git clean -fd` instead) |
 | **Already in commit history** (`commit`ted) | **Option A (deletion-based)**: Move the `HEAD` pointer to discard the historical commits<br>**Option B (offsetting)**: Create a new reverse commit to offset the old changes, preserving the full history | Option A: the `git reset` family<br>Option B: `git revert HEAD` |
 
 #### **2. HEAD Pointer and In-Depth Reset / Revert Comparison**
 * **Pointer definition**: `HEAD` points to the latest commit of the current branch; `HEAD~1` points to the second-to-last commit; `HEAD~n` points to the commit $n$ steps back.
 * **The three modes of `git reset <mode> HEAD~1`**:
-  * `--hard`: Rolls back all three at once — **working tree + staging area + commit history** — and completely wipes the changes (a high-risk operation; before running it, confirm with `git status` that there are no unsaved important modifications).
+  * `--hard`: Rolls back all three at once — **working tree + staging area + commit history** — and completely wipes changes to **tracked files** (a high-risk operation; before running it, confirm with `git status` that there are no unsaved important modifications). **Note**: untracked files are unaffected; clean them with `git clean -fd`.
   * `--mixed` (default mode): Rolls back the **staging area + commit history**, leaving the changes in the **working tree** (suitable for undoing and re-editing).
   * `--soft`: Rolls back the **commit history** only, leaving the changes in the **working tree + staging area** (suitable for committing again directly).
 * **`git revert HEAD`**: Creates a new commit whose additions and deletions are exactly the opposite of the target commit, and automatically opens the Vim editor to confirm the commit message (type `:wq` to save and exit); the history is not destroyed.
@@ -84,7 +84,7 @@
   * **Three-way merge (Merge Commit)**: Both `master` and the target branch have new commits, so the history diverges $\rightarrow$ Git automatically creates a "merge commit" that connects the latest nodes of both sides, and moves `master` to this new node.
 
 #### **3. Handling Merge Conflicts**
-* **Trigger cause**: Two diverged branches modify the same location in the same file, and Git cannot automatically decide which content to keep, so it interrupts the automatic merge and marks `Unmerged paths (both modified)`.
+* **Trigger cause**: Two diverged branches modify the same location in the same file, and Git cannot automatically decide which content to keep, so it interrupts the automatic merge and marks the file as `both modified:` under the `Unmerged paths` section of `git status`.
 * **Conflict marker structure**:
   * `<<<<<<< HEAD` up to `=======`: The modifications from the branch you are currently on (e.g. `master`).
   * `=======` up to `>>>>>>> <branch-name>`: The modifications from the branch to be merged.
@@ -97,21 +97,21 @@
 #### **1. Rebase**
 * **Core definition**: `git rebase <target-base-branch>` (e.g. run `git rebase master` on a feature branch) resets the "foundation" (fork point) of the current branch.
 * **Derivation principle**: Each commit on the current branch is copied in turn on top of the target branch's latest node and replayed one by one, turning a diverged history into a linear history.
-* **Core value**: During long-term development, periodically sync the latest code from the main branch, spreading merge conflicts out to be resolved earlier, and ensuring that the final merge into the main branch directly triggers a `Fast-forward` merge.
+* **Core value**: During long-term development, periodically sync the latest code from the main branch, spreading merge conflicts out to be resolved earlier; if the main branch has not advanced in the meantime, the final merge can be a clean `Fast-forward` (if it has advanced, you need to rebase again or accept a merge commit).
 * **Difference in conflict handling**: After manually fixing the conflicted files and running `git add`, **do not** run `git commit`; instead run `git rebase --continue` to continue replaying the subsequent commits.
 
 #### **2. Temporary Stash**
-* **Problem derivation**: The current branch has unfinished, half-done code (in the working tree or staging area); switching branches directly would cause the changes to be overwritten, so Git refuses the switch; at the same time, half-done work is not suitable for a direct commit.
-* **Solution mechanism**: `.git` has a built-in `stash` temporary storage area that can extract and save uncommitted changes (WIP, Work In Progress), restoring the working tree and staging area to a clean state so you can switch branches freely.
+* **Problem derivation**: The current branch has unfinished, half-done code (in the working tree or staging area); switching branches directly **is refused by Git when the changes conflict with the target branch**; at the same time, half-done work is not suitable for a direct commit.
+* **Solution**: `.git` has a built-in temporary holding area called `stash` that can lift the uncommitted changes (WIP, Work In Progress) out and save them, restoring the working tree and staging area to a clean state so you can switch branches freely.
 * **Core commands**:
-  * `git stash`: Save all uncommitted changes in the current working tree and staging area into the stash.
+  * `git stash`: Save the uncommitted changes to **tracked files** in the working tree and staging area into the stash (untracked files are not included by default; use `git stash -u`).
   * `git stash pop`: Pop the changes from the stash and restore them to the current working tree.
 * **Applicable scenarios**: Temporary interruptions under single-directory development (e.g. urgently switching branches to fix a bug); switch back and restore as soon as the task is done.
 
 #### **3. Multiple Worktrees**
 * **Problem derivation**: When multiple branches need to be developed in parallel over the long term, running `stash` and `stash pop` frequently is inefficient; directly copying the project folder, however, results in two completely independent `.git` repositories with split histories.
 * **Core definition**: A **Worktree** = **an independent working tree + an independent staging area**. With Git Worktree, you can open multiple project directories locally; each directory has its own independent working tree and staging area, but **shares the same commit history (the same underlying Git repository)**.
-* **Key conclusion**: Commits made in any directory are immediately visible in the others; deleting a child Worktree directory does not lose the committed code history.
+* **Key conclusion**: A commit made in any directory is immediately written to the shared repository; the other Worktree usually has a different branch checked out, so the default `git log` only shows the current branch — use `git log --all`, `git branch -v`, or switch to the relevant branch to see it. Deleting a child Worktree directory does not lose the committed code history.
 * **Commands**:
   * `git worktree add -b <new-branch-name> <new-directory-path> <base-branch-name>`: Create a new branch based on the base branch and mount it in the specified new directory.
   * `git worktree list`: View all Worktree directories and the branches they are bound to (if Chinese paths are displayed as octal escape codes, run `git config --global core.quotepath false` to turn off escaping).

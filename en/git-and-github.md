@@ -154,7 +154,7 @@ graph TD
 
 | Reset mode | Rolls back [commit history]? | Rolls back [staging area]? | Rolls back [working tree]? | When to use it and its traits |
 | :--- | :---: | :---: | :---: | :--- |
-| **`--hard`** | Yes | Yes | Yes | **The most thorough**: all three areas roll back together, the code returns exactly to the target commit, and the bad changes vanish completely. |
+| **`--hard`** | Yes | Yes | Yes | **The most thorough**: all three areas roll back together, **tracked files** return exactly to the target commit, and the bad changes vanish completely (untracked files are unaffected; clean them with `git clean -fd`). |
 | **`--mixed`** (default) | Yes | Yes | **No (changes kept)** | The default when running `git reset HEAD~1` with no flag. It undoes the commit and the staging area, but the code changes stay in the working tree. |
 | **`--soft`** | Yes | **No (changes kept)** | **No (changes kept)** | Only undoes the commit; the code changes stay untouched in the staging area and the working tree. Fits the case of spotting a small flaw right after committing — fix two lines and commit again. |
 
@@ -186,6 +186,7 @@ graph TD
   # Step 2: discard the working-tree changes for good
   git restore .
   ```
+  **Note**: `git restore` only affects **tracked files**. If step 1 unstaged a **newly created file**, it becomes an untracked file and step 2's `git restore .` will not delete it — use `git restore --staged --worktree .` to unstage and delete in one step, or preview with `git clean -n` then run `git clean -fd`.
 
 * **Scenario 3: the changes have been committed (`git add` and `git commit` both run)**
   * **Approach 1 (delete the latest commit outright)**:
@@ -348,7 +349,7 @@ In the video, a personal study note `notes.txt` is created inside the MarkTodo d
 
 * **Core concept and the pain point**:
   In real development, a complex feature often takes a week or two on the `feature` branch (dozens of commits), and all the while the `master` branch keeps absorbing other people's new code. Merge at the very last moment and you get a mass of conflicts exploding at once — or even discover that your implementation is fundamentally incompatible with the latest `master` and have to redo the work.
-  **The solution is `rebase` (`re` = again + `base` = foundation; that is, replacing the starting commit your branch forked from)**: during development, run `git rebase master` from time to time to move your feature branch behind `master`'s latest commit. That way you always have `master`'s newest code and can resolve conflicts on the spot while they are few; and when the feature is finally done and merged back into `master`, it triggers a clean, crisp **fast-forward merge**, keeping the commit history a straight line.
+  **The solution is `rebase` (`re` = again + `base` = foundation; that is, replacing the starting commit your branch forked from)**: during development, run `git rebase master` from time to time to move your feature branch behind `master`'s latest commit. That way you always have `master`'s newest code and can resolve conflicts on the spot while they are few; and if `master` has not advanced in the meantime, merging the finished feature back triggers a clean, crisp **fast-forward merge**, keeping the commit history a straight line (if `master` has advanced, you need to rebase again or accept a merge commit).
 * **How it works under the hood (replaying commits)**:
   `rebase` does not slide the whole branch over in one piece; it **takes every commit on your branch off, one by one, and replays them, one at a time, on top of the new foundation (the latest `master`)**!
 * **Methods and operation steps**:
@@ -412,7 +413,7 @@ graph LR
   # (The half-written clearCompleted function is intact again; finish it, commit, and merge into master)
   ```
 * **Common pitfalls**:
-  * **Assuming `stash` only collects the working tree and ignores the staging area**: the `WIP on ...` and `index` in `git stash`'s output show that **any changes not yet committed (whether they are only in the working tree or already `git add`ed into the staging area)** are swept into the stash together.
+  * **Assuming `stash` only collects the working tree and ignores the staging area**: the `WIP on ...` and `index` in `git stash`'s output show that **uncommitted changes to tracked files (whether they are only in the working tree or already `git add`ed into the staging area)** are swept into the stash together. (Untracked new files are not included by default — add `-u` / `--include-untracked`.)
   * **Fixing the bug directly on `master` after switching back**: to keep the main branch stable, bug fixes should follow the branching convention too — pull a `hotfix/xxx` (emergency fix) branch off `master`, fix it there, and merge back into `master` once it is verified.
 
 ---
@@ -432,7 +433,7 @@ graph TD
     subgraph "Worktree 2 (new directory: ../MarkTodo-Stats)"
     W2[Independent working tree 2<br>stats feature built out of turn] --- S2[Independent staging area 2]
     end
-    S1 --> H[(One shared commit history<br>commit on either side and the other sees it immediately)]
+    S1 --> H[(One shared commit history<br>a commit on either side is written to the shared repository immediately)]
     S2 --> H
 ```
 
