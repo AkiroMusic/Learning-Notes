@@ -22,10 +22,10 @@ Knowledge & study notes distilled from tech videos (Bilibili / YouTube), summari
 | [从 LLM 到 Agent Skill](./从%20LLM%20到%20Agent%20Skill.md) · [EN](./en/from-llm-to-agent-skill.md) | LLM → Agent Skill | Evolution from raw LLM prompting to tool use, agents, MCP, and Agent Skills; where each layer solves a different problem |
 | [Agent 的概念、原理与构建模式](./Agent%20的概念、原理与构建模式.md) · [EN](./en/agent-concepts-and-patterns.md) | AI Agents | Why LLMs alone cannot perceive or act, tool calling as the bridge, the agent loop, and common construction patterns |
 | [Agent Skill 从使用到原理](./Agent%20Skill%20从使用到原理.md) · [EN](./en/agent-skills.md) | Agent Skills | What a skill package is, SKILL.md structure, progressive disclosure, and how skills extend a model's capabilities on demand |
-| [RAG 工作机制详解](./RAG%20工作机制详解.md) · [EN](./en/rag-explained.md) | Retrieval-Augmented Generation | Chunking, embeddings, vector retrieval, reranking, and context assembly; RAG vs fine-tuning trade-offs |
+| [RAG 工作机制详解](./RAG%20工作机制详解.md) · [EN](./en/rag-explained.md) | Retrieval-Augmented Generation | Chunking, embeddings, ANN retrieval, reranking, and context assembly; why RAG reduces but does not eliminate hallucination |
 | [Temperature & Top-p](./Temperature%20%26%20Top-p.md) · [EN](./en/temperature-and-top-p.md) | Sampling Parameters | Autoregressive next-token prediction, softmax temperature scaling, top-k vs nucleus (top-p) sampling, and how to tune them |
 | [Python 30-Day Review Handbook](./Python%2030-Day%20Review%20Handbook.md) | Python | 30-day bilingual revision handbook: syntax, data structures, functions, OOP, file I/O, exceptions, virtual environments, and a mini project; written bilingual from the start, no separate EN file |
-| [Git + GitHub（简要版）](./Git%20+%20GitHub（简要版）.md) · [EN](./en/git-and-github-brief.md) | Git & GitHub (brief) | Condensed quick-reference version of the Git note: setup, core commands, branching, remote workflow, in one page |
+| [Git + GitHub（简要版）](./Git%20+%20GitHub（简要版）.md) · [EN](./en/git-and-github-brief.md) | Git & GitHub (brief) | Condensed quick-reference version of the Git note: setup, core commands, branching, remote workflow |
 
 ## How these notes are made
 
